@@ -1,0 +1,26 @@
+{
+  "tfidf_lgbm": {
+    "weights": {
+      "Anxiety": 0.2726,
+      "Bipolar": 0.5,
+      "Depression": 0.4585,
+      "Normal": 1.0,
+      "Personality disorder": 0.5946,
+      "Stress": 0.5453,
+      "Suicidal": 0.5453
+    },
+    "suicidal_threshold": 0.15
+  },
+  "roberta_ft": {
+    "weights": {
+      "Anxiety": 0.125,
+      "Bipolar": 0.1146,
+      "Depression": 0.5453,
+      "Normal": 1.0,
+      "Personality disorder": 0.1146,
+      "Stress": 0.125,
+      "Suicidal": 0.5946
+    },
+    "suicidal_threshold": 0.21
+  }
+}

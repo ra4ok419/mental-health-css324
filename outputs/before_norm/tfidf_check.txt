@@ -1,0 +1,32 @@
+test macro-F1 (refit): 0.707
+группа  артефакт    n  accuracy  recall Dep  доля пред. Dep
+ short     False 2869     0.798       0.467           0.105
+ short      True  946     0.905       0.723           0.178
+  long     False 3473     0.680       0.660           0.361
+  long      True  329     0.836       0.852           0.836
+
+A: только оформление: macro-F1 0.704 -> 0.674; доля Dep 0.245 -> 0.275
+                     before         after       
+g                      long  short   long  short
+s                                               
+Anxiety               0.067  0.038  0.211  0.049
+Bipolar               0.118  0.086  0.239  0.171
+Depression            0.660  0.467  0.668  0.477
+Normal                0.070  0.005  0.108  0.009
+Personality disorder  0.284  0.125  0.441  0.156
+Stress                0.137  0.100  0.297  0.150
+Suicidal              0.262  0.139  0.262  0.139
+
+A+: оформление + лемматизация: macro-F1 0.704 -> 0.582; доля Dep 0.245 -> 0.464
+                     before         after       
+g                      long  short   long  short
+s                                               
+Anxiety               0.067  0.038  0.646  0.131
+Bipolar               0.118  0.086  0.531  0.329
+Depression            0.660  0.467  0.881  0.526
+Normal                0.070  0.005  0.497  0.016
+Personality disorder  0.284  0.125  0.539  0.156
+Stress                0.137  0.100  0.643  0.275
+Suicidal              0.262  0.139  0.676  0.213
+
+ранг важности: {'wa': 20, 'ha': 98, 'doe': 174, 'gon': 18134, 'na': 192, 'wan': 4151, 'amp': 985, 'http': 1020}

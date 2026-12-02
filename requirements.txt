@@ -1,0 +1,19 @@
+# GPU: pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch
+transformers
+accelerate
+sentence-transformers
+scikit-learn
+lightgbm
+nltk
+ftfy
+langdetect
+pandas
+matplotlib
+seaborn
+wordcloud
+jupyter
+sentencepiece
+protobuf
+fastapi
+uvicorn

@@ -1,0 +1,25 @@
+{
+  "tfidf_lgbm": {
+    "suicidal_threshold": 0.13
+  },
+  "roberta_norm": {
+    "suicidal_threshold": 0.1
+  },
+  "roberta_headtail": {
+    "suicidal_threshold": 0.12
+  },
+  "deberta_norm": {
+    "suicidal_threshold": 0.1
+  },
+  "roberta_headtail+ds": {
+    "suicidal_threshold": 0.18
+  },
+  "ensemble": {
+    "suicidal_threshold": 0.22,
+    "alpha": 0.6,
+    "models": [
+      "roberta_headtail+ds",
+      "tfidf_lgbm"
+    ]
+  }
+}

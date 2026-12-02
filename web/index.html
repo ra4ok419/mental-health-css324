@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How are you feeling?</title>
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #fffdf9; --ink: #2b2622; --muted: #756c64; --line: #e6dfd5;
+    --accent: #3d6b5a; --accent-ink: #fff; --bar: #e9e3da; --focus: #3d6b5a55;
+    --Normal: #4f8a6e; --Depression: #5a6fa3; --Suicidal: #b8483f; --Anxiety: #c08a2e;
+    --Stress: #b06a3c; --Bipolar: #7c5a9c; --Personality-disorder: #3f8a95;
+    --alert-bg: #fbeceb; --alert-line: #e7b9b5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a18; --card: #24211f; --ink: #ede7df; --muted: #a39a91; --line: #37322e;
+      --accent: #7fb79f; --accent-ink: #14211b; --bar: #34302c; --focus: #7fb79f55;
+      --alert-bg: #3a2422; --alert-line: #6e3a35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 16px 40px; }
+  h1 { font: 600 clamp(28px, 5vw, 38px)/1.15 Georgia, "Iowan Old Style", serif; margin: 0 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  label.sr { position: absolute; left: -9999px; }
+  textarea { width: 100%; min-height: 150px; resize: vertical; padding: 16px; border-radius: 12px;
+             border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+  textarea:focus, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px;
+          padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip:hover { color: var(--ink); border-color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .go { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+        padding: 11px 22px; font: inherit; font-weight: 600; cursor: pointer; }
+  .go:disabled { opacity: .6; cursor: default; }
+  .hint { color: var(--muted); font-size: 14px; }
+  .error { color: var(--Suicidal); margin-top: 14px; }
+  #result { margin-top: 32px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .label { font: 600 26px/1.2 Georgia, "Iowan Old Style", serif; margin: 0; }
+  .label .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: 3px; }
+  .desc { color: var(--muted); margin: 6px 0 22px; }
+  .bars { display: grid; gap: 9px; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 12px; font-size: 14px; }
+  .track { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+  .pct { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar.top { font-weight: 600; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
+  .support { background: var(--alert-bg); border: 1px solid var(--alert-line); border-radius: 14px;
+             padding: 18px 22px; margin-bottom: 16px; }
+  .support h2 { font-size: 17px; margin: 0 0 6px; }
+  .support p { margin: 0; }
+  .support a { color: inherit; font-weight: 600; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 520px) { .bar { grid-template-columns: 110px 1fr 42px; } main { padding-top: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>How are you feeling?</h1>
+  <p class="lead">Write a few sentences in English, the way you would in a diary or a post.
+    A language model will tell which mental-health category your text is closest to.</p>
+
+  <form id="form">
+    <label class="sr" for="text">Your text</label>
+    <textarea id="text" maxlength="5000" placeholder="Lately I have been…" required></textarea>
+    <div class="examples" aria-label="Examples">
+      <button type="button" class="chip">I had a great weekend with my friends at the lake.</button>
+      <button type="button" class="chip">I can't stop worrying, my heart races and I can't breathe.</button>
+      <button type="button" class="chip">Nothing makes me happy anymore, I sleep all day and feel empty.</button>
+      <button type="button" class="chip">Deadlines everywhere and my boss keeps adding work. I'm overwhelmed.</button>
+    </div>
+    <div class="row">
+      <button class="go" id="go" type="submit">Analyze</button>
+      <span class="hint">or Ctrl + Enter</span>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <section id="result" aria-live="polite"></section>
+
+  <footer>
+    This is a student NLP project (CSS 324), not a medical tool. It cannot diagnose anything and can be wrong.
+    If you are struggling, please talk to someone you trust or a professional.
+  </footer>
+</main>
+
+<script>
+const INFO = {
+  "Normal": ["No concern detected", "Your text doesn't show signs of distress."],
+  "Depression": ["Depression", "Signs of low mood, emptiness or loss of interest."],
+  "Suicidal": ["Suicidal thoughts", "Your text contains signs of suicidal thinking."],
+  "Anxiety": ["Anxiety", "Signs of worry, nervousness or panic."],
+  "Stress": ["Stress", "Signs of pressure and feeling overloaded."],
+  "Bipolar": ["Bipolar", "Signs associated with swings between high and low moods."],
+  "Personality disorder": ["Personality disorder", "Signs associated with unstable relationships or self-image."],
+};
+const color = l => `var(--${l.replace(" ", "-")})`;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("text").value = c.textContent; $("text").focus(); });
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("form").requestSubmit(); });
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("error").textContent = "";
+  $("go").disabled = true; $("go").textContent = "Analyzing…";
+  try {
+    const r = await fetch("/api/predict", {method: "POST", headers: {"Content-Type": "application/json"},
+                                           body: JSON.stringify({text: $("text").value})});
+    const data = await r.json();
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Text is too long (max 5000 characters).");
+    render(data);
+  } catch (err) {
+    $("error").textContent = err.message || "Something went wrong.";
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Analyze";
+  }
+};
+
+function render({label, probs, suicide_risk, suicidal_threshold}) {
+  const [title, desc] = INFO[label];
+  const rows = Object.entries(probs).sort((a, b) => b[1] - a[1]).map(([l, p]) => `
+    <div class="bar ${l === label ? "top" : ""}">
+      <span>${esc(l)}</span>
+      <div class="track"><div class="fill" style="width:0;background:${color(l)}" data-w="${(p * 100).toFixed(1)}%"></div></div>
+      <span class="pct">${Math.round(p * 100)}%</span>
+    </div>`).join("");
+  const support = suicide_risk ? `
+    <div class="support" role="note">
+      <h2>You don't have to go through this alone</h2>
+      <p>If you are thinking about ending your life, please reach out now: call your local emergency number,
+        or find a free, confidential helpline in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</p>
+    </div>` : "";
+  const why = suicide_risk && label !== "Suicidal"
+    ? `<p class="note">The model also sees possible signs of suicidal thoughts (${Math.round(probs.Suicidal * 100)}%).
+        It raises this flag from ${Math.round(suicidal_threshold * 100)}% on purpose: missing it is worse than a false alarm.</p>` : "";
+  $("result").innerHTML = `${support}
+    <div class="card">
+      <p class="label"><span class="dot" style="background:${color(label)}"></span>${esc(title)}</p>
+      <p class="desc">${esc(desc)}</p>
+      <div class="bars">${rows}</div>
+      ${why}
+    </div>`;
+  requestAnimationFrame(() => document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w));
+}
+</script>
+</body>
+</html>
